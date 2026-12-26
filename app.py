@@ -71,6 +71,17 @@ obwohl die Nebenbedingungen exakt gleich bleiben. Hintergrund im Expander "Wie f
 Demo?" unten sowie formal hergeleitet im Expander "📐 Mathematische Formulierung".
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/speiseplan-mit-wenig-umstellung-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Eine erfundene bisherige Ernährung soll so angepasst werden, dass Vorgaben für Energie, Eiweiß, Fett und Kohlenhydrate erfüllt sind, und zwar mit möglichst wenig Umstellung. Was „wenig“ heißt, lässt sich verschieden festlegen. Zählt man die geänderten Mengen einfach zusammen, ändert das Programm wenige Lebensmittel, dafür kräftig. Zählt man große Änderungen überproportional, verteilt es die Anpassung auf viele Lebensmittel. Man kann außerdem in Gramm messen oder im Verhältnis zur gewohnten Menge. Die Demo stellt die vier Ergebnisse nebeneinander. Alle Werte sind Modellwerte, keine Ernährungsberatung.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/speiseplan-mit-wenig-umstellung-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Keine individuelle Ernährungs- oder medizinische Beratung - Nährwerte sind gerundete "
     "Richtwerte, Kalorien-/Makroziele grobe Fitness-Faustregeln."
@@ -248,6 +259,25 @@ Abweichungsminimierung unter Nährstoff- und Mengen-Nebenbedingungen bleibt aber
     )
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/speiseplan-mit-wenig-umstellung-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind eine Ausgangsernährung, Nährwerte je Lebensmittel, Höchstmengen und Vorgaben für vier Nährstoffgrößen. Gesucht sind Mengen, die alle Vorgaben erfüllen und möglichst wenig von der Ausgangsernährung abweichen.
+
+| Symbol | Bedeutung |
+|---|---|
+| $i,\ n$ | Nummer eines Lebensmittels und Zahl der Lebensmittel |
+| $x_i$ | gesuchte Menge von Lebensmittel $i$ in Gramm je Tag |
+| $\text{baseline}_i$ | Menge in der Ausgangsernährung |
+| $\bar{x}_i$ | Höchstmenge je Tag |
+| $r_i$ | Bezugsmenge für die relative Bewertung, mindestens 20 g |
+| $\text{kcal}_i, \text{prot}_i, \text{carb}_i, \text{fat}_i$ | Energie, Eiweiß, Kohlenhydrate und Fett je Gramm |
+| $d_i$ | Hilfsvariable für den Betrag der Abweichung |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/speiseplan-mit-wenig-umstellung-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 Gegeben eine Ist-Ernährung $\text{baseline}_i \geq 0$ für $n$ Lebensmittel $i \in \{1, \ldots,
