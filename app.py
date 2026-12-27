@@ -5,15 +5,17 @@ Sebastian Hanisch - Operations Research und Machine Learning
 Angeregt durch Schäfer et al. (2025, PLOS ONE, "A methodological framework
 for deriving the German food-based dietary guidelines 2024"): Die Autor:innen
 optimieren dort eine Ernährung, indem sie die Abweichung von der beobachteten
-Ist-Ernährung minimieren, unter Nährstoff- und Mengen-Nebenbedingungen - und
-vergleichen dabei vier Zielfunktionstypen (linear/quadratisch, absolut/
-relativ). Ihr zentraler empirischer Befund: linear-relative Modelle ließen
-die meisten Lebensmittel unverändert (Sparsamkeit), quadratisch-absolute
-Modelle veränderten fast alle Lebensmittel geringfügig.
+Ist-Ernährung minimieren, mit Nährstoffzielen als weichen Zielen und mit
+Mindest- und Höchstmengen als Nebenbedingungen - und vergleichen dabei vier
+Zielfunktionstypen (linear/quadratisch, absolut/relativ). Ihr zentraler
+empirischer Befund: linear-relative Modelle ließen die meisten Lebensmittel
+unverändert (Sparsamkeit), quadratisch-absolute Modelle veränderten fast alle
+Lebensmittel geringfügig.
 
-Diese Demo baut dieselbe Modellstruktur nach - mit realen Einzel-Lebensmitteln
-statt aggregierten FoodEx2-Gruppen, damit für Fitness-/Ernährungsinteressierte
-sofort greifbar - und macht den Effekt der Zielfunktionsform live erlebbar.
+Diese Demo baut das vereinfacht nach (harte Nährstoffvorgaben, keine
+Mindestmengen) - mit realen Einzel-Lebensmitteln statt aggregierten
+FoodEx2-Gruppen, damit für Fitness-/Ernährungsinteressierte sofort greifbar -
+und macht den Effekt der Zielfunktionsform live erlebbar.
 Mathematisch ist das exakt die Sparsamkeits-Eigenschaft von L1- gegenüber
 L2-Abweichungsstrafen (vgl. LASSO vs. Ridge Regression).
 
@@ -212,12 +214,14 @@ formuliert: statt reiner Kostenminimierung wird die Abweichung von einem Referen
 **Herkunft der Modellstruktur:** Diese Demo ist an die Methodik von Schäfer et al. (2025, PLOS
 ONE), *"A methodological framework for deriving the German food-based dietary guidelines 2024"*,
 angelehnt. Für die Aktualisierung der offiziellen deutschen Ernährungsempfehlungen (Deutsche
-Gesellschaft für Ernährung) wurde dort exakt dieses Prinzip verwendet: Lebensmittelgruppen als
+Gesellschaft für Ernährung) wurde dort dieses Prinzip verwendet: Lebensmittelgruppen als
 Entscheidungsvariablen, Minimierung der Abweichung von der beobachteten Ist-Ernährung (Deutsche
-Nationale Verzehrsstudie II), Nährstoff-Zielwerte als Nebenbedingungen, Mengenobergrenzen aus
-beobachteten Verzehrsperzentilen. Diese Demo verwendet statt aggregierter FoodEx2-Lebensmittelgruppen
+Nationale Verzehrsstudie II), Nährstoffziele als **weiche Ziele** (ein nicht erreichtes Ziel geht mit
+hohem Gewicht in die Zielfunktion ein), Mindest- und Höchstmengen je Gruppe aus dem 5. und 95.
+Perzentil des beobachteten Verzehrs. Diese Demo verwendet statt aggregierter FoodEx2-Lebensmittelgruppen
 reale Einzel-Lebensmittel und vereinfachte Fitness-Kalorien-/Makroziele - didaktisch näher an
-Ernährungs-/Fitness-Alltagsfragen, mathematisch dieselbe Struktur.
+Ernährungs-/Fitness-Alltagsfragen. Anders als dort sind die Nährstoffvorgaben hier harte
+Nebenbedingungen, und Mindestmengen je Lebensmittel gibt es nicht.
 
 **Ist-Ernährung:** Wird aus Basismengen je Lebensmittel synthetisch erzeugt: jede Menge wird
 Seed-gesteuert um bis zu +/- der eingestellten Variation zufällig verschoben. Lebensmittel, die in
@@ -242,9 +246,9 @@ linear-relativen Modellen blieben 206-218 von 255 Lebensmittelgruppen unverände
 quadratisch-absoluten Modellen nur 7-8.
 
 **Mengenobergrenzen:** Jedes Lebensmittel hat eine realistische Tagesobergrenze (z. B. Olivenöl
-max. 40 g, Kartoffeln max. 500 g) - vergleichbar mit den **Akzeptanzgrenzen** (5./95. Perzentil
+max. 40 g, Kartoffeln max. 500 g) - vergleichbar mit den oberen **Akzeptanzgrenzen** (95. Perzentil
 beobachteter Verzehrsmengen) im Originalpaper, hier vereinfacht als feste Richtwerte statt aus
-echten Verzehrsdaten berechnet.
+echten Verzehrsdaten berechnet. Die unteren Grenzen des Papers (5. Perzentil) bildet die Demo nicht ab.
 
 **Lösungsverfahren:** Die linearen Varianten werden über Standard-Linearisierung des Betrags
 (Hilfsvariablen $d_i \\geq |x_i - \\text{baseline}_i|$) als lineares Programm gelöst (SciPy/HiGHS),
@@ -310,16 +314,17 @@ Zielfunktion $d_i$ minimiert und $d_i$ sonst beliebig groß gewählt werden kön
 aus dem nicht-linearen Betrag ein Standard-lineares Programm (siehe `solve_linear()` in
 `nutrition_solver.py`).
 
-**Warum linear dünnbesetzte Lösungen erzeugt:** Am Optimum eines LP liegt die Lösung an einer
-Ecke des zulässigen Polyeders. Für die Betrags-Zielfunktion bedeutet das: Lebensmittel, die
-keine bindende Nebenbedingung berühren, bleiben exakt bei $x_i = \text{baseline}_i$ (die
-Grenzkosten einer Änderung sind konstant, $\pm 1$ bei absoluter und $\pm 1/r_i$ bei relativer
-Bewertung, es gibt keinen Anreiz, mehr als nötig zu ändern). Verändert werden höchstens so viele
-Lebensmittel, wie Nährstoffbedingungen bindend sind (hier höchstens 7), plus die Lebensmittel, die an
-einer ihrer Mengengrenzen (0 g oder Obergrenze) liegen.
+**Warum linear dünnbesetzte Lösungen erzeugt:** Ein lösbares, beschränktes LP hat eine optimale
+Ecke des zulässigen Polyeders. In einer optimalen Ecke liegen höchstens so viele Lebensmittel echt
+zwischen ihren Mengengrenzen (0 g und Obergrenze) und zugleich abseits von $\text{baseline}_i$, wie
+Nährstoffbedingungen bindend sind. Je Nährstoff kann nur eine Seite des Bandes bindend sein, hier also
+höchstens 4. Alle übrigen Lebensmittel sind unverändert, ganz gestrichen oder auf der Obergrenze;
+gestrichene und auf die Obergrenze gesetzte Lebensmittel sind ebenfalls verändert. Die Grenzkosten
+einer Änderung sind konstant ($\pm 1$ bei absoluter und $\pm 1/r_i$ bei relativer Bewertung), es gibt
+keinen Anreiz, mehr als nötig zu ändern.
 Das ist strukturell identisch mit der Sparsamkeits-Eigenschaft von **L1-Regularisierung** (LASSO).
 
-**Warum quadratisch alles ein bisschen ändert:** Die quadratische Zielfunktion hat am Punkt $x_i =
+**Warum quadratisch viele Lebensmittel ein bisschen ändert:** Die quadratische Zielfunktion hat am Punkt $x_i =
 \text{baseline}_i$ einen Gradienten von $0$ - jede noch so kleine Änderung ist "billig", während
 große Änderungen überproportional teuer werden. Es lohnt sich daher, die nötige Gesamtanpassung
 auf **viele** Lebensmittel mit **kleinen** Änderungen zu verteilen, statt wenige stark zu ändern -
